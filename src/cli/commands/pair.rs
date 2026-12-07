@@ -278,10 +278,10 @@ mod tests {
 
     fn payload() -> Value {
         json!({
-            "host": "santiago-wsl.tail4b2c.ts.net",
+            "host": "wsl-host.tailnet-b.ts.net",
             "port": 8000,
             "pairing_token": "K7M2-9QRT",
-            "machine_name": "santiago-wsl",
+            "machine_name": "wsl-host",
             "transports": {
                 "iroh": {
                     "node": "ee5c4b2f",
@@ -289,7 +289,7 @@ mod tests {
                     "direct": ["192.168.1.20:8000", "[fd12::7]:8000"],
                 },
                 "tailscale": {
-                    "host": "santiago-wsl.tail4b2c.ts.net",
+                    "host": "wsl-host.tailnet-b.ts.net",
                     "port": 8000,
                 },
             },
@@ -336,7 +336,7 @@ mod tests {
     fn the_uri_builds_with_no_host_and_no_port_at_all() {
         let payload = json!({
             "pairing_token": "K7M2-9QRT",
-            "machine_name": "santiago-wsl",
+            "machine_name": "wsl-host",
             "transports": {
                 "iroh": { "node": "ee5c4b2f", "relays": ["https://r.example"], "direct": [] },
                 "tailscale": null,
@@ -369,15 +369,15 @@ mod tests {
     #[test]
     fn a_machine_name_with_a_space_is_encoded() {
         let mut named = payload();
-        named["machine_name"] = json!("Santiago Desktop");
+        named["machine_name"] = json!("Owner Desktop");
         let uri = build_pair_uri(&named).unwrap();
-        assert!(!uri.contains("Santiago Desktop"), "{uri} is not encoded");
+        assert!(!uri.contains("Owner Desktop"), "{uri} is not encoded");
         let parsed = url::Url::parse(&uri).unwrap();
         let name = parsed
             .query_pairs()
             .find(|(k, _)| k == "name")
             .map(|(_, v)| v.to_string());
-        assert_eq!(name.as_deref(), Some("Santiago Desktop"));
+        assert_eq!(name.as_deref(), Some("Owner Desktop"));
     }
 
     /// The size the owner scanned: quiet zone 2 on each side, two module rows

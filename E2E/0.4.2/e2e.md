@@ -30,7 +30,7 @@ running daemon rather than read out of the diff:
    pairing surface the machine has.
 
 The host used for this run **has Node on its PATH** the entire time
-(`/home/santiago/.nvm/versions/node/v20.20.1/bin/node`). That matters: a daemon
+(`/home/owner/.nvm/versions/node/v20.20.1/bin/node`). That matters: a daemon
 that starts cleanly on a machine with no Node proves the dependency is optional,
 while a daemon that ignores a Node that is sitting right there proves it is
 gone.
@@ -133,7 +133,7 @@ Pass shown: port `8791`, WSL, `tailscale` transport, daemon pid `1427109`.
 | D13 | `vadgr pair` printed a token | `True` | `True` | **pass** |
 | D14 | the claimed device is in GET /api/devices | `True` | `True` | **pass** |
 
-`node` on this host's PATH while all of the above held: `/home/santiago/.nvm/versions/node/v20.20.1/bin/node`.
+`node` on this host's PATH while all of the above held: `/home/owner/.nvm/versions/node/v20.20.1/bin/node`.
 
 **D6 is the cell that carries the headline.** `ps -o pid,comm,args --ppid <daemon
 pid>` returns nothing at all: the daemon is a lone uvicorn. Before this minor the
@@ -195,7 +195,7 @@ have moved.
 | command | exit | seconds | output, as printed |
 |---|---|---|---|
 | `vadgr start --frontend-port 3000` | `2` | 0.1 | `Usage: python -m cli start [OPTIONS] / Try 'python -m cli start --help' for help. / Error: No such option: --frontend-po ...` |
-| `vadgr pair` | `0` | 0.2 | `[terminal QR, 24 rows] / Machine: Santiago-Casa / Address: santiago-casa-1.tail323b9e.ts.net:8791 / Pairing token: gXA7u ...` |
+| `vadgr pair` | `0` | 0.2 | `[terminal QR, 24 rows] / Machine: Host-A / Address: host-a-1.tailnet-a.ts.net:8791 / Pairing token: gXA7u ...` |
 | `vadgr health` | `0` | 0.2 | `Status: healthy / Version: 0.4.2 / Platform: wsl2` |
 | `vadgr status` | `0` | 0.7 | `Service PID Status / api 1427109 running / daemon - running` |
 | `vadgr runs list` | `0` | 0.1 | `[vadgr] No runs found.` |
@@ -267,8 +267,8 @@ counterpart in Part R does, and carries one.
 ```
 $ vadgr pair
   [24 rows of Unicode QR]
-  Machine:        Santiago-Casa
-  Address:        santiago-casa-1.tail323b9e.ts.net:8791
+  Machine:        Host-A
+  Address:        host-a-1.tailnet-a.ts.net:8791
   Pairing token:  gXA7u... (32 chars)
 exit 0
 
@@ -448,14 +448,14 @@ Measured through the product path, `VADGR_TRANSPORT=tailscale`:
 ```
 vadgr start --api-port 8807
   127.0.0.1:8807/api/health      -> 200
-  100.67.110.10:8807/api/health  -> 000        (nothing listening)
+  100.64.0.10:8807/api/health  -> 000        (nothing listening)
   ss -ltn                        -> LISTEN 127.0.0.1:8807
 ```
 
 `cli/commands/service.py:220` passes `"--host", "127.0.0.1"` to uvicorn at both
 spawn sites, whatever the transport says. `transport.bind_host()` is read by
 nothing but the health payload - so `GET /api/health` cheerfully reports
-`bind_host: 100.67.110.10` about a socket that does not exist. `api/config.py`'s
+`bind_host: 100.64.0.10` about a socket that does not exist. `api/config.py`'s
 own comment claims the opposite: *"Host is no longer hard-coded - it comes from
 `transport.bind_host()` at startup (main.py)."* It does not; `main.py` does no
 binding at all.

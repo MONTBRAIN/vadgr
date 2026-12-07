@@ -46,7 +46,7 @@ binary directly to isolate provider, MCP and cua wiring before the product
 attempts:
 
 ```bash
-VADGR_CUA_BIN=/home/santiago/Santiago/Common/vadgr-computer-use/.venv/bin/vadgr-cua \
+VADGR_CUA_BIN=/home/owner/work/vadgr-computer-use/.venv/bin/vadgr-cua \
   cargo run --locked --bin engine_seam
 ```
 
@@ -70,7 +70,7 @@ export E2E_ROOT="$(mktemp -d)"
 export VADGR_CONFIG_HOME="$E2E_ROOT/config"
 export VADGR_DB="$E2E_ROOT/vadgr.db"
 export VADGR_RUNS_DIR="$E2E_ROOT/runs"
-export VADGR_CUA_BIN=/home/santiago/Santiago/Common/vadgr-computer-use/.venv/bin/vadgr-cua
+export VADGR_CUA_BIN=/home/owner/work/vadgr-computer-use/.venv/bin/vadgr-cua
 export VADGR_PORT=9481
 export VADGR_TRANSPORT=loopback
 export VADGR_PROVIDERS="$PWD/providers.yaml"

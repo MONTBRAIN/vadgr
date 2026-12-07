@@ -45,7 +45,7 @@ vadgr start
 Tailscale must be up **inside WSL** (the Linux `tailscaled` socket), not only on
 the Windows side, or the transport reports unavailable and `vadgr pair` refuses
 to hand out a QR the phone cannot reach. This host's tailnet address during the
-run was `100.67.110.10`, MagicDNS `santiago-casa-1.tail323b9e.ts.net`.
+run was `100.64.0.10`, MagicDNS `host-a-1.tailnet-a.ts.net`.
 
 ## Automated gate (necessary, never sufficient)
 
@@ -99,54 +99,54 @@ branch.
 **Against `master` (`v0.4.2`) - the check fails, as it must:**
 
 ```
-=== bindcheck [master (v0.4.2, before the fix)] port=8841 tailnet=100.67.110.10 ===
+=== bindcheck [master (v0.4.2, before the fix)] port=8841 tailnet=100.64.0.10 ===
 [vadgr] Starting API server (port 8841)...
 [vadgr] vadgr is running!
 start exit=0
 --- N2: ss -ltn, the socket itself
 LISTEN 0      2048       127.0.0.1:8841      0.0.0.0:*
---- N1: GET http://100.67.110.10:8841/api/health over the ADVERTISED address
+--- N1: GET http://100.64.0.10:8841/api/health over the ADVERTISED address
 advertised-address status=000
 body:
 --- loopback control (must always answer)
 loopback status=200
 --- N3: health.bind_host vs what ss shows
-health bind_host=100.67.110.10
+health bind_host=100.64.0.10
 ss listen addr=127.0.0.1
 --- N6: the address vadgr pair advertises
-  Address:      santiago-casa-1.tail323b9e.ts.net:8841
+  Address:      host-a-1.tailnet-a.ts.net:8841
   Pairing token: -2QMEUX6DI49iunofN-CzREph_OTh27b
 === verdict [master (v0.4.2, before the fix)] ===
-BINDCHECK FAIL (advertised=000 ss=127.0.0.1 health=100.67.110.10 expected=100.67.110.10)
+BINDCHECK FAIL (advertised=000 ss=127.0.0.1 health=100.64.0.10 expected=100.64.0.10)
 exit 1
 ```
 
 Read the third and fourth lines from the bottom together: **`/api/health`
-reported a `bind_host` of `100.67.110.10` about a socket bound to `127.0.0.1`.**
+reported a `bind_host` of `100.64.0.10` about a socket bound to `127.0.0.1`.**
 The field was not merely useless, it was wrong, and it was wrong in the
 direction that reassures.
 
 **Against the branch - the same check passes:**
 
 ```
-=== bindcheck [branch feat/0.4.3-pairing-code] port=8842 tailnet=100.67.110.10 ===
-[vadgr] Starting API server (100.67.110.10, 127.0.0.1 on port 8842)...
+=== bindcheck [branch feat/0.4.3-pairing-code] port=8842 tailnet=100.64.0.10 ===
+[vadgr] Starting API server (100.64.0.10, 127.0.0.1 on port 8842)...
 [vadgr] vadgr is running!
 start exit=0
 --- N2: ss -ltn, the socket itself
-LISTEN 0      2048   100.67.110.10:8842      0.0.0.0:*
+LISTEN 0      2048   100.64.0.10:8842      0.0.0.0:*
 LISTEN 0      2048       127.0.0.1:8842      0.0.0.0:*
---- N1: GET http://100.67.110.10:8842/api/health over the ADVERTISED address
+--- N1: GET http://100.64.0.10:8842/api/health over the ADVERTISED address
 advertised-address status=200
 body: {"status":"healthy",...,"transport":{"name":"tailscale","available":true,
-       "advertise_host":"santiago-casa-1.tail323b9e.ts.net","bind_host":"100.67.110.10"}}
+       "advertise_host":"host-a-1.tailnet-a.ts.net","bind_host":"100.64.0.10"}}
 --- loopback control (must always answer)
 loopback status=200
 --- N3: health.bind_host vs what ss shows
-health bind_host=100.67.110.10
-ss listen addr=100.67.110.10,127.0.0.1
+health bind_host=100.64.0.10
+ss listen addr=100.64.0.10,127.0.0.1
 --- N6: the address vadgr pair advertises
-  Address:      santiago-casa-1.tail323b9e.ts.net:8842
+  Address:      host-a-1.tailnet-a.ts.net:8842
   Pairing code: VD8K-R2W8
 === verdict [branch feat/0.4.3-pairing-code] ===
 BINDCHECK PASS
@@ -166,7 +166,7 @@ exit 0
 | N3 | health's bind_host is an address that is actually bound | `True` | `True` | **pass** |
 | N6 | the MagicDNS name the QR carries answers | `200` | `200` | **pass** |
 
-Sockets open on the daemon's port: `['100.67.110.10', '127.0.0.1']`. The tailnet address is `100.67.110.10`, the name in the QR is `santiago-casa-1.tail323b9e.ts.net`, and `GET /api/health` reports `bind_host = 100.67.110.10`.
+Sockets open on the daemon's port: `['100.64.0.10', '127.0.0.1']`. The tailnet address is `100.64.0.10`, the name in the QR is `host-a-1.tailnet-a.ts.net`, and `GET /api/health` reports `bind_host = 100.64.0.10`.
 
 #### The two boots the main sweep cannot make
 
@@ -257,7 +257,7 @@ device token are substituted; nothing else is.
 | endpoint | what was asked | status | code | response, as returned |
 |---|---|---|---|---|
 | `GET /api/health` | N3: health's own bind_host | `200` | - | `{"status":"healthy","modules":{"forge":true,"computer_use":true},"platform":"wsl2","version":"0.4.3","transpor ...` |
-| `POST /api/auth/pair` | cell 1: pair on tailscale transport | `200` | - | `{"host":"santiago-casa-1.tail323b9e.ts.net","port":8891,"pairing_token":"DZJ2-9NM7","machine_name":"Santiago-C ...` |
+| `POST /api/auth/pair` | cell 1: pair on tailscale transport | `200` | - | `{"host":"host-a-1.tailnet-a.ts.net","port":8891,"pairing_token":"DZJ2-9NM7","machine_name":"Host-A ...` |
 | `POST /api/auth/claim` | claim 'AET2-10TS' | `200` | - | `{"token":"{device_token}","device_id":"{device}"}` |
 | `GET /api/devices` | ground truth: the device rows | `200` | - | `[{"id":"{device}","machine_name":"cell-4-phone","paired_at":"2026-08-05T16:19:26.676572Z","last_seen":"2026-08 ...` |
 | `DELETE /api/devices/{device}` | clean up cell 4's device | `200` | - | `{"status":"revoked","device_id":"{device}"}` |
@@ -290,7 +290,7 @@ device token are substituted; nothing else is.
 
 | command | exit | seconds | output, as printed |
 |---|---|---|---|
-| `vadgr pair` | `0` | 0.1 | `[terminal QR, 22 rows] / Machine: Santiago-Casa / Address: santiago-casa-1.tail323b9e.ts.net:8891 / Pairing code: Q0SP-GJVV / [vad ...` |
+| `vadgr pair` | `0` | 0.1 | `[terminal QR, 22 rows] / Machine: Host-A / Address: host-a-1.tailnet-a.ts.net:8891 / Pairing code: Q0SP-GJVV / [vad ...` |
 | `vadgr health` | `0` | 0.1 | `Status: healthy / Version: 0.4.3 / Platform: wsl2 / Modules:` |
 | `vadgr status` | `0` | 0.7 | `Service PID Status / api 1515946 running / daemon - running` |
 | `vadgr runs list` | `0` | 0.1 | `[vadgr] No runs found.` |
