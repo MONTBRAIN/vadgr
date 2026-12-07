@@ -50,7 +50,7 @@ HEAD_LINE = re.compile(r"^\s*\w[\w -]*head:\s*([0-9a-f]{7,40})\s*$", re.MULTILIN
 
 def git(*args: str) -> str:
     result = subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=60
+        ["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=60
     )
     return result.stdout
 

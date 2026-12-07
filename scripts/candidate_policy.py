@@ -54,7 +54,8 @@ CHECK_URL = re.compile(
 WORKFLOW_CONTEXTS = {
     "secret-scan": ".github/workflows/secret-scan.yml",
 }
-TRUSTED_WORKFLOWS = (".github/workflows/ci.yml", ".github/workflows/secret-scan.yml")
+TRUSTED_WORKFLOWS = (".github/workflows/ci.yml", ".github/workflows/secret-scan.yml",
+                     ".github/workflows/gate-tests.yml")
 METADATA_LIMIT = 32 * 1024 * 1024
 SOURCE_BLOB_LIMIT = 512 * 1024 * 1024
 
@@ -239,7 +240,7 @@ def require_trusted_check_runs(selected: list[dict], checks: list[dict],
     for entry in selected:
         context = entry["context"]
         workflow = (WORKFLOW_CONTEXTS[context] if context in WORKFLOW_CONTEXTS
-                    else ".github/workflows/secret-scan.yml" if context.startswith("gate-tests (")
+                    else ".github/workflows/gate-tests.yml" if context.startswith("gate-tests (")
                     else ".github/workflows/ci.yml" if context.startswith((
                         "rust (", "installer (", "clean-install (", "wsl-clean-install"))
                     else None)
