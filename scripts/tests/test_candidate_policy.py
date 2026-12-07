@@ -133,6 +133,32 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(gate.Refused):
             gate.require_trusted_check_runs([{**row, "integration_id": None}], [check], sha, branch)
 
+    def test_gate_test_checks_are_bound_to_their_own_workflow(self):
+        sha = "a" * 40
+        branch = "feature/0.5.0-distribution"
+        check = {"id": 52, "name": "gate-tests (windows-latest)", "details_url":
+                 "https://github.com/MONTBRAIN/vadgr/actions/runs/223/job/52"}
+        row = {"context": check["name"], "integration_id": 15368, "check_id": 52}
+        workflow = {"path": ".github/workflows/gate-tests.yml", "state": "active", "id": 78}
+        run = {"workflow_id": 78, "path": workflow["path"], "head_sha": sha,
+               "head_branch": branch, "event": "push", "run_attempt": 1,
+               "status": "completed", "conclusion": "success",
+               "repository": {"full_name": gate.REPOSITORY},
+               "head_repository": {"full_name": gate.REPOSITORY}}
+        job = {"id": 52, "run_id": 223, "head_sha": sha, "name": row["context"],
+               "conclusion": "success", "check_run_url":
+               f"https://api.github.com/repos/{gate.REPOSITORY}/check-runs/52"}
+        with (patch.object(gate, "github", side_effect=[workflow, run]) as github,
+              patch.object(gate, "pages", return_value=[job])):
+            selected = gate.require_trusted_check_runs([row], [check], sha, branch)
+        self.assertEqual(github.call_args_list[0].args[0], "actions/workflows/gate-tests.yml")
+        self.assertEqual(selected[0]["workflow_run_id"], 223)
+        scan = {**workflow, "path": ".github/workflows/secret-scan.yml"}
+        with (patch.object(gate, "github", side_effect=[scan, {**run, "path": scan["path"]}]),
+              self.assertRaises(gate.Refused)):
+            gate.require_trusted_check_runs([row], [check], sha, branch)
+        self.assertIn(".github/workflows/gate-tests.yml", gate.TRUSTED_WORKFLOWS)
+
     def test_feature_ci_workflow_cannot_redefine_trusted_checks(self):
         rows = [("100644", "blob", "a" * 40, name) for name in gate.TRUSTED_WORKFLOWS]
         with patch.object(gate, "git", return_value=b"modified on feature"):
