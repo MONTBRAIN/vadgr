@@ -261,7 +261,7 @@ mod tests {
     #[test]
     fn ordinary_names_pass() {
         for name in [
-            "Owner iPhone",
+            "Santiago iPhone",
             "teléfono de mamá",
             "📱 mine",
             &"a".repeat(64),
