@@ -1,7 +1,7 @@
 # Shared CI workflow bootstrap
 
-Candidate admission requires the source's `ci.yml` and `secret-scan.yml` to be
-byte-identical to trusted default-branch copies. A successful feature workflow
+Candidate admission requires the source's `ci.yml`, `secret-scan.yml` and
+`gate-tests.yml` to be byte-identical to trusted default-branch copies. A successful feature workflow
 alone cannot meet this boundary. Promote the reviewed CI tooling separately from
 the product implementation, then run the identical workflow on the exact feature
 head. Do not relax workflow equality or merge product code to satisfy it.
@@ -55,8 +55,9 @@ trusted validators with older feature copies. No `src/`,
 `build.rs`, Cargo package version, installer, profile pin or approval record is
 part of this tooling promotion.
 
-`secret-scan.yml` must also remain identical, but needs no change when its bytes
-already match. The scoped attributes keep workflow checkouts byte-identical to
+`secret-scan.yml` and `gate-tests.yml` must also remain identical, but need no
+change when their bytes already match. The `gate-tests (<runner>)` checks are
+bound to `gate-tests.yml`. The scoped attributes keep workflow checkouts byte-identical to
 their Git blobs even with Windows `core.autocrlf=true`. No normalization is added
 to admission itself. The candidate policy, unsigned preparation admission, protected
 workflow, signing environments and required check rules do not change.
