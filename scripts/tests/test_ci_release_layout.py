@@ -180,7 +180,7 @@ def test_trusted_workflow_bytes_survive_windows_autocrlf(tmp_path, protected):
     directory.mkdir(parents=True)
     attributes = (ROOT / ".github/workflows/.gitattributes").read_bytes() if protected else b""
     (directory / ".gitattributes").write_bytes(attributes)
-    for name in ("ci.yml", "secret-scan.yml"):
+    for name in ("ci.yml", "secret-scan.yml", "gate-tests.yml"):
         path = directory / name
         path.write_bytes(b"name: synthetic\non: push\n")
         relative = path.relative_to(tmp_path).as_posix()
@@ -219,8 +219,8 @@ def test_required_job_guard_rejects_failed_or_missing_layout(tmp_path, job_name,
         assert "The reviewed release layout did not succeed." in probe.stderr
 
 
-def test_both_workflows_keep_actions_pinned_and_cannot_use_signing_credentials():
-    for name in ("ci.yml", "secret-scan.yml"):
+def test_trusted_workflows_keep_actions_pinned_and_cannot_use_signing_credentials():
+    for name in ("ci.yml", "secret-scan.yml", "gate-tests.yml"):
         text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
         for action in re.findall(r"(?m)^\s*- uses:\s*(\S+)", text):
             assert re.fullmatch(r"[\w/-]+@[a-f0-9]{40}", action), action

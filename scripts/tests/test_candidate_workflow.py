@@ -21,7 +21,7 @@ def test_pre_pr_ci_only_adds_named_candidate_source_branch():
 
 
 def test_all_required_secret_gate_runners_are_emitted():
-    workflow = (ROOT / '.github/workflows/secret-scan.yml').read_text()
+    workflow = (ROOT / '.github/workflows/gate-tests.yml').read_text()
     gates = workflow.split('\n  gate-tests:', 1)[1]
     assert 'os: [ubuntu-latest, windows-latest, macos-15]' in gates
 
